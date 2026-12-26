@@ -12,6 +12,7 @@ using ScalarExpr = numsim::cas::expression_holder<numsim::cas::scalar_expression
 using TensorExpr = numsim::cas::expression_holder<numsim::cas::tensor_expression>;
 using T2SExpr    = numsim::cas::expression_holder<numsim::cas::tensor_to_scalar_expression>;
 
+void bind_errors(py::module_ &m);
 void bind_scalar(py::module_ &m, py::class_<ScalarExpr> &cls);
 void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls);
 void bind_tensor_to_scalar(py::module_ &m, py::class_<T2SExpr> &cls);

@@ -7,6 +7,7 @@ PYBIND11_MODULE(_core, m) {
     auto tensor_cls = py::class_<TensorExpr>(m, "TensorExpr");
     auto t2s_cls    = py::class_<T2SExpr>(m, "T2SExpr");
 
+    bind_errors(m);
     bind_scalar(m, scalar_cls);
     bind_tensor(m, tensor_cls);
     bind_tensor_to_scalar(m, t2s_cls);

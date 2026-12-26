@@ -82,9 +82,9 @@ class TestTensorOperators:
     def test_pow_needs_rank_2(self, exponent):
         b = cas.tensor_variable("b", dim=3, rank=1)
         message = r"pow: tensor operand must be rank 2 \(got rank 1\)"
-        with pytest.raises(RuntimeError, match=message):
+        with pytest.raises(cas.invalid_expression_error, match=message):
             b ** exponent
-        with pytest.raises(RuntimeError, match=message):
+        with pytest.raises(cas.invalid_expression_error, match=message):
             cas.pow(b, exponent)
 
     def test_pow_value(self, T):

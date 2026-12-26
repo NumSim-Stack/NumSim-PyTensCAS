@@ -36,6 +36,7 @@ FetchContent_MakeAvailable(pybind11)
 
 pybind11_add_module(_core NO_EXTRAS
   src/module.cpp
+  src/bind_errors.cpp
   src/bind_scalar.cpp
   src/bind_tensor.cpp
   src/bind_tensor_to_scalar.cpp
