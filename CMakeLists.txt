@@ -9,6 +9,8 @@ include(FetchContent)
 # numsim-cas: use local path for development, git for CI/packaging
 set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+# Wheels and CI build the string parser too; no Python binding uses it yet.
+set(NUMSIM_CAS_BUILD_PARSER ON CACHE BOOL "Build the numsim-cas string parser")
 
 set(NUMSIM_CAS_SOURCE_DIR "" CACHE PATH
     "Local path to numsim-cas source tree (leave empty to fetch from git)")
