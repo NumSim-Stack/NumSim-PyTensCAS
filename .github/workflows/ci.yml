@@ -34,9 +34,10 @@ jobs:
           pin=$(sed -n 's/^set(NUMSIM_CAS_GIT_TAG "\([0-9a-f]\{40\}\)".*/\1/p' CMakeLists.txt)
           test -n "$pin" || { echo "no commit hash in CMakeLists.txt"; exit 1; }
           # every workflow checkout ref, and every commit hash in any tracked file
-          # (hash-pinned actions excepted), must be the pin
+          # (hash-pinned workflow actions excepted), must be the pin
           bad=$( { git grep -nE '^[[:space:]]*ref:' -- .github/workflows
-                   git grep -nwE '[0-9a-f]{40}' | grep -vE 'uses:'; } | grep -vF "$pin" || true)
+                   git grep -nIwE '[0-9a-f]{40}' |
+                     grep -vE '^\.github/workflows/[^:]+:[0-9]+:[[:space:]]*(- )?uses:'; } | grep -vF "$pin" || true)
           test -z "$bad" || { echo "differs from the pin $pin:"; echo "$bad"; exit 1; }
 
       - uses: actions/checkout@v4
