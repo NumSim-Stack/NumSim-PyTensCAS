@@ -188,13 +188,13 @@ void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls) {
     }, py::arg("base"), py::arg("exp"));
 
     // Tensor space assumptions
-    m.def("assume_symmetric", [](TensorExpr const &e) { cas::assume_symmetric(e); },
+    m.def("assume_symmetric", [](TensorExpr e) { e.assumption(cas::Symmetric{}); },
           py::arg("expr"), "Assume tensor is symmetric");
-    m.def("assume_skew", [](TensorExpr const &e) { cas::assume_skew(e); },
+    m.def("assume_skew", [](TensorExpr e) { e.assumption(cas::Skew{}); },
           py::arg("expr"), "Assume tensor is skew-symmetric");
-    m.def("assume_volumetric", [](TensorExpr const &e) { cas::assume_volumetric(e); },
+    m.def("assume_volumetric", [](TensorExpr e) { e.assumption(cas::VolumetricTag{}); },
           py::arg("expr"), "Assume tensor is volumetric (implies symmetric)");
-    m.def("assume_deviatoric", [](TensorExpr const &e) { cas::assume_deviatoric(e); },
+    m.def("assume_deviatoric", [](TensorExpr e) { e.assumption(cas::DeviatoricTag{}); },
           py::arg("expr"), "Assume tensor is deviatoric (implies symmetric)");
 
     m.def("is_symmetric", [](TensorExpr const &e) { return cas::is_symmetric(e); },

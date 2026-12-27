@@ -56,26 +56,26 @@ void bind_scalar(py::module_ &m, py::class_<ScalarExpr> &cls) {
     }, py::arg("expr"), "Check if expression is a constant");
 
     // Assumptions — set
-    m.def("assume_positive", [](ScalarExpr const &e) {
-        cas::assume(e, cas::positive{});
+    m.def("assume_positive", [](ScalarExpr e) {
+        e.assumption(cas::positive{});
     }, py::arg("expr"), "Assume expression is positive");
-    m.def("assume_negative", [](ScalarExpr const &e) {
-        cas::assume(e, cas::negative{});
+    m.def("assume_negative", [](ScalarExpr e) {
+        e.assumption(cas::negative{});
     }, py::arg("expr"), "Assume expression is negative");
-    m.def("assume_nonnegative", [](ScalarExpr const &e) {
-        cas::assume(e, cas::nonnegative{});
+    m.def("assume_nonnegative", [](ScalarExpr e) {
+        e.assumption(cas::nonnegative{});
     }, py::arg("expr"), "Assume expression is nonnegative");
-    m.def("assume_nonpositive", [](ScalarExpr const &e) {
-        cas::assume(e, cas::nonpositive{});
+    m.def("assume_nonpositive", [](ScalarExpr e) {
+        e.assumption(cas::nonpositive{});
     }, py::arg("expr"), "Assume expression is nonpositive");
-    m.def("assume_nonzero", [](ScalarExpr const &e) {
-        cas::assume(e, cas::nonzero{});
+    m.def("assume_nonzero", [](ScalarExpr e) {
+        e.assumption(cas::nonzero{});
     }, py::arg("expr"), "Assume expression is nonzero");
-    m.def("assume_integer", [](ScalarExpr const &e) {
-        cas::assume(e, cas::integer{});
+    m.def("assume_integer", [](ScalarExpr e) {
+        e.assumption(cas::integer{});
     }, py::arg("expr"), "Assume expression is an integer");
-    m.def("assume_real", [](ScalarExpr const &e) {
-        cas::assume(e, cas::real_tag{});
+    m.def("assume_real", [](ScalarExpr e) {
+        e.assumption(cas::real_tag{});
     }, py::arg("expr"), "Assume expression is real");
 
     // Assumptions — query
