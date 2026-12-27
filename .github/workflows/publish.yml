@@ -3,7 +3,15 @@ name: Build & Publish
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:     # allow manual trigger for testing
+  workflow_dispatch:     # builds only, unless publish_pypi is set
+    inputs:
+      publish_pypi:
+        description: "Upload the wheels and sdist to PyPI"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   build-wheels:
@@ -17,13 +25,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Check out numsim-cas alongside
-      - uses: actions/checkout@v4
-        with:
-          repository: NumSim-Stack/numsim-cas
-          ref: 88aa0bda98e455e455ffc0e7cf8f4c235e422915
-          path: numsim-cas-src
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -34,9 +35,6 @@ jobs:
       - name: Build wheels
         run: cibuildwheel --output-dir wheelhouse
         env:
-          NUMSIM_CAS_SOURCE_DIR: ${{ github.workspace }}/numsim-cas-src
-          # Pass env into Linux Docker containers
-          CIBW_ENVIRONMENT_PASS_LINUX: NUMSIM_CAS_SOURCE_DIR
           CIBW_ARCHS_MACOS: "arm64 x86_64"
           CIBW_ARCHS_LINUX: "x86_64"
           CIBW_ARCHS_WINDOWS: "AMD64"
@@ -64,11 +62,34 @@ jobs:
           name: sdist
           path: dist/*.tar.gz
 
+  draft-release:
+    name: Draft GitHub release
+    needs: [build-wheels, build-sdist]
+    runs-on: ubuntu-24.04
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write   # create the release
+
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      # A draft: the owner checks the files and publishes it by hand.
+      - name: Create the draft release
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
   publish:
     name: Publish to PyPI
     needs: [build-wheels, build-sdist]
     runs-on: ubuntu-24.04
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_pypi
     environment: pypi
     permissions:
       id-token: write   # trusted publishing (no API token needed)
