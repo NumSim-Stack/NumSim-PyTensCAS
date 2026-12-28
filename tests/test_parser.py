@@ -45,6 +45,10 @@ def test_symbol_table():
     assert symbols.get_or_declare_tensor("A", dim=3, rank=2) == tensor
     symbols.get_or_declare_scalar("x")
     assert "x" in symbols
+    with pytest.raises(cas.redeclaration_error, match="already declared"):
+        symbols.get_or_declare_tensor("A", dim=3, rank=4)
+    with pytest.raises(cas.type_collision_error, match="already declared"):
+        symbols.get_or_declare_scalar("A")
 
 
 def test_failed_parse_declares_nothing():
@@ -80,6 +84,11 @@ def test_errors(error, text):
 def test_wrong_domain(parse, text):
     with pytest.raises(cas.type_mismatch_error):
         parse(text)
+
+
+def test_error_position():
+    with pytest.raises(cas.syntax_error, match=r"parse error at 1:6:"):
+        cas.parse("sin(x")
 
 
 def test_too_deep():

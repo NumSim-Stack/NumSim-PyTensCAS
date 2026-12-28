@@ -52,11 +52,14 @@ if(MSVC)
   target_compile_options(_core PRIVATE /W3 /wd4251)
 endif()
 
-install(TARGETS _core DESTINATION numsim_cas)
+# Only the "python" component goes into the wheel, so no dependency's install
+# rules (PEGTL below CMake 3.28) reach site-packages.
+install(TARGETS _core DESTINATION numsim_cas COMPONENT python)
 # The public API manifest of the numsim-cas sources the module was built from.
 set(NUMSIM_CAS_PUBLIC_API "${numsim_cas_SOURCE_DIR}/docs/public_api.json")
 if(EXISTS "${NUMSIM_CAS_PUBLIC_API}")
-  install(FILES "${NUMSIM_CAS_PUBLIC_API}" DESTINATION numsim_cas)
+  install(FILES "${NUMSIM_CAS_PUBLIC_API}" DESTINATION numsim_cas
+          COMPONENT python)
 else()
   message(STATUS "Not installing public_api.json: no ${NUMSIM_CAS_PUBLIC_API}")
 endif()

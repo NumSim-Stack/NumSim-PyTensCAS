@@ -52,7 +52,7 @@ jobs:
         run: pip install scikit-build-core pybind11 pytest
 
       - name: Build and install
-        run: pip install -e ".[test]" --no-build-isolation
+        run: pip install -e ".[test]" --no-build-isolation -Cbuild-dir=build
         env:
           NUMSIM_CAS_SOURCE_DIR: ${{ github.workspace }}/numsim-cas-src
 
@@ -72,7 +72,15 @@ jobs:
       - name: Check that the wheel holds the parser
         if: runner.os == 'Linux' && matrix.python == '3.12'
         run: |
-          pip wheel . --no-deps --no-build-isolation -w dist
+          pip wheel . --no-deps --no-build-isolation -w dist -Cbuild-dir=build
+          python - <<'EOF'
+          import glob, zipfile
+          names = zipfile.ZipFile(glob.glob("dist/*.whl")[0]).namelist()
+          stray = [n for n in names
+                   if not (n.startswith("numsim_cas/")
+                           or n.split("/")[0].endswith(".dist-info"))]
+          assert not stray, f"unexpected files in the wheel: {stray}"
+          EOF
           python -m venv "$RUNNER_TEMP/wheel"
           "$RUNNER_TEMP/wheel/bin/pip" install dist/*.whl
           cd "$RUNNER_TEMP"

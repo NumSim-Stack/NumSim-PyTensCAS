@@ -6,8 +6,22 @@
 
 #include <string>
 #include <string_view>
+#include <type_traits>
 
 namespace cas = numsim::cas;
+
+namespace {
+
+// The parser errors take a source position too; none is given here.
+template <typename Error>
+[[noreturn]] void raise_parser_error(std::string const &text) {
+    if constexpr (std::is_same_v<Error, cas::parser::arity_error>)
+        throw Error(text, 1, 2, 0, "");
+    else
+        throw Error(text, 0, "");
+}
+
+} // namespace
 
 void bind_errors(py::module_ &m) {
     // One Python class per cas error, generated from the lists in cas_error.h
@@ -34,6 +48,11 @@ void bind_errors(py::module_ &m) {
     if (error == #name)                                                        \
         throw cas::name(error);
         NUMSIM_CAS_ERROR_LIST(RAISE_ERROR)
+#undef RAISE_ERROR
+#define RAISE_ERROR(name, base)                                                \
+    if (error == #name)                                                        \
+        raise_parser_error<cas::parser::name>(error);
+        NUMSIM_CAS_PARSER_ERROR_LIST(RAISE_ERROR)
 #undef RAISE_ERROR
         throw py::value_error("unknown error class: " + error);
     }, py::arg("error"));

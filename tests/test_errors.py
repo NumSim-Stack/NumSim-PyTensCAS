@@ -12,10 +12,7 @@ ERRORS = {
     "invalid_assumption_error": "cas_error",
     "internal_error": "cas_error",
     "depth_limit_error": "cas_error",
-}
-
-# NUMSIM_CAS_PARSER_ERROR_LIST in parse_error.h; raised in test_parser.py
-PARSER_ERRORS = {
+    # NUMSIM_CAS_PARSER_ERROR_LIST in parse_error.h
     "parse_error": "cas_error",
     "lexical_error": "parse_error",
     "syntax_error": "parse_error",
@@ -30,13 +27,7 @@ PARSER_ERRORS = {
 
 def test_exposed_classes():
     exposed = {name for name in dir(cas) if name.endswith("_error")}
-    assert exposed == set(ERRORS) | set(PARSER_ERRORS)
-
-
-@pytest.mark.parametrize("name", PARSER_ERRORS)
-def test_parser_class_base(name):
-    error = getattr(cas, name)
-    assert error.__bases__ == (getattr(cas, PARSER_ERRORS[name]),)
+    assert exposed == set(ERRORS)
 
 
 @pytest.mark.parametrize("name", ERRORS)
