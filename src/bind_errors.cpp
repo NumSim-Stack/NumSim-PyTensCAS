@@ -2,6 +2,7 @@
 
 #include <numsim_cas/core/cas_error.h>
 #include <numsim_cas/core/expression_depth.h>
+#include <numsim_cas/parser/parse_error.h>
 
 #include <string>
 #include <string_view>
@@ -9,8 +10,8 @@
 namespace cas = numsim::cas;
 
 void bind_errors(py::module_ &m) {
-    // One Python class per cas error, generated from the list in cas_error.h,
-    // which names every base before the classes derived from it. pybind11
+    // One Python class per cas error, generated from the lists in cas_error.h
+    // and parse_error.h, which name every base before the classes derived from it. pybind11
     // tries the newest translator first, so a throw gets its most derived class.
     auto const base_of = [&m](std::string_view base) -> py::object {
         if (base == "std::runtime_error")
@@ -20,6 +21,10 @@ void bind_errors(py::module_ &m) {
 #define BIND_ERROR(name, base)                                                 \
     py::register_exception<cas::name>(m, #name, base_of(#base));
     NUMSIM_CAS_ERROR_LIST(BIND_ERROR)
+#undef BIND_ERROR
+#define BIND_ERROR(name, base)                                                 \
+    py::register_exception<cas::parser::name>(m, #name, base_of(#base));
+    NUMSIM_CAS_PARSER_ERROR_LIST(BIND_ERROR)
 #undef BIND_ERROR
 
     // Private: throws the named C++ error, so the tests also reach the classes

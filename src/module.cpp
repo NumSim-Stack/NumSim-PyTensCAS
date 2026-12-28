@@ -12,4 +12,5 @@ PYBIND11_MODULE(_core, m) {
     bind_tensor(m, tensor_cls);
     bind_tensor_to_scalar(m, t2s_cls);
     bind_cross_domain(m, scalar_cls, tensor_cls, t2s_cls);
+    bind_parser(m);
 }

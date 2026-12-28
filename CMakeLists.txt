@@ -9,6 +9,7 @@ include(FetchContent)
 # numsim-cas: use local path for development, git for CI/packaging
 set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(NUMSIM_CAS_BUILD_PARSER ON CACHE BOOL "" FORCE)
 
 set(NUMSIM_CAS_SOURCE_DIR "" CACHE PATH
     "Local path to numsim-cas source tree (leave empty to fetch from git)")
@@ -37,12 +38,13 @@ FetchContent_MakeAvailable(pybind11)
 pybind11_add_module(_core NO_EXTRAS
   src/module.cpp
   src/bind_errors.cpp
+  src/bind_parser.cpp
   src/bind_scalar.cpp
   src/bind_tensor.cpp
   src/bind_tensor_to_scalar.cpp
   src/bind_cross_domain.cpp
 )
-target_link_libraries(_core PRIVATE NumSim_CAS)
+target_link_libraries(_core PRIVATE NumSim_CAS_Parser NumSim_CAS)
 target_include_directories(_core PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # MSVC-specific: silence C4251 warnings from pybind11/STL

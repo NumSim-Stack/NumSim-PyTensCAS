@@ -67,3 +67,15 @@ jobs:
           python examples/04_tensor_to_scalar.py
           python examples/05_cross_domain.py
           python examples/06_strain_energy.py
+
+      # A clean environment and another directory, so only the wheel is imported.
+      - name: Check that the wheel holds the parser
+        if: runner.os == 'Linux' && matrix.python == '3.12'
+        run: |
+          pip wheel . --no-deps --no-build-isolation -w dist
+          python -m venv "$RUNNER_TEMP/wheel"
+          "$RUNNER_TEMP/wheel/bin/pip" install dist/*.whl
+          cd "$RUNNER_TEMP"
+          wheel/bin/python -c 'import numsim_cas as cas; print(cas.parse("trace(A{rank=2, dim=3})"))'
+        env:
+          NUMSIM_CAS_SOURCE_DIR: ${{ github.workspace }}/numsim-cas-src
