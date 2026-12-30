@@ -3,12 +3,12 @@ requires = ["scikit-build-core>=0.5", "pybind11>=2.13"]
 build-backend = "scikit_build_core.build"
 
 [project]
-name = "numsim-cas"
+name = "numsim-tenscas"
 version = "0.1.0"
-description = "Python bindings for numsim-cas symbolic algebra library"
+description = "Python bindings for the TensCAS symbolic algebra library"
 requires-python = ">=3.10"
 license = {text = "GPL-3.0-only"}
-authors = [{name = "numsim-cas authors"}]
+authors = [{name = "NumSim-PyTensCAS authors"}]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
@@ -16,10 +16,10 @@ test = ["pytest>=7"]
 [tool.scikit-build]
 cmake.build-type = "Release"
 
-# For local development: point to sibling numsim-cas checkout
-# Override via: pip install -e . -Ccmake.define.NUMSIM_CAS_SOURCE_DIR=../numsim-cas
+# For local development: point to sibling TensCAS checkout
+# Override via: pip install -e . -Ccmake.define.NUMSIM_TENSCAS_SOURCE_DIR=../NumSim-TensCAS
 [tool.scikit-build.cmake.define]
-NUMSIM_CAS_SOURCE_DIR = {env = "NUMSIM_CAS_SOURCE_DIR", default = ""}
+NUMSIM_TENSCAS_SOURCE_DIR = {env = "NUMSIM_TENSCAS_SOURCE_DIR", default = ""}
 
 [tool.cibuildwheel]
 # C++23 requires modern compilers — skip older/exotic platforms

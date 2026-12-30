@@ -1,19 +1,19 @@
 #include "common.h"
 
-#include <numsim_cas/basic_functions.h>
-#include <numsim_cas/scalar/scalar_constant.h>
-#include <numsim_cas/scalar/scalar_operators.h>
-#include <numsim_cas/scalar/scalar_std.h>
-#include <numsim_cas/tensor/visitors/tensor_evaluator.h>
-#include <numsim_cas/tensor/tensor_operators.h>
-#include <numsim_cas/tensor/tensor_std.h>
-#include <numsim_cas/tensor_to_scalar/tensor_to_scalar_operators.h>
-#include <numsim_cas/tensor_to_scalar/tensor_to_scalar_std.h>
-#include <numsim_cas/tensor_to_scalar/tensor_to_scalar_scalar_wrapper.h>
-#include <numsim_cas/tensor_to_scalar/tensor_to_scalar_diff.h>
-#include <numsim_cas/tensor_to_scalar/visitors/tensor_to_scalar_evaluator.h>
+#include <numsim_tenscas/basic_functions.h>
+#include <numsim_tenscas/scalar/scalar_constant.h>
+#include <numsim_tenscas/scalar/scalar_operators.h>
+#include <numsim_tenscas/scalar/scalar_std.h>
+#include <numsim_tenscas/tensor/visitors/tensor_evaluator.h>
+#include <numsim_tenscas/tensor/tensor_operators.h>
+#include <numsim_tenscas/tensor/tensor_std.h>
+#include <numsim_tenscas/tensor_to_scalar/tensor_to_scalar_operators.h>
+#include <numsim_tenscas/tensor_to_scalar/tensor_to_scalar_std.h>
+#include <numsim_tenscas/tensor_to_scalar/tensor_to_scalar_scalar_wrapper.h>
+#include <numsim_tenscas/tensor_to_scalar/tensor_to_scalar_diff.h>
+#include <numsim_tenscas/tensor_to_scalar/visitors/tensor_to_scalar_evaluator.h>
 
-namespace cas = numsim::cas;
+namespace tenscas = numsim::tenscas;
 
 namespace {
 
@@ -27,8 +27,8 @@ void set_values(Evaluator &evaluator, py::dict const &values) {
         }
         auto const symbol = key.cast<TensorExpr>();
         auto const flat = val.cast<std::vector<double>>();
-        std::shared_ptr<cas::tensor_data_base<double>> data =
-            cas::make_tensor_data<double>(symbol.get().dim(), symbol.get().rank());
+        std::shared_ptr<tenscas::tensor_data_base<double>> data =
+            tenscas::make_tensor_data<double>(symbol.get().dim(), symbol.get().rank());
         std::size_t size = 1;
         for (std::size_t i = 0; i < symbol.get().rank(); ++i)
             size *= symbol.get().dim();
@@ -106,7 +106,7 @@ void bind_cross_domain(py::module_ &m,
 
     // Differentiation: T2SExpr w.r.t. TensorExpr -> TensorExpr
     m.def("diff", [](T2SExpr const &expr, TensorExpr const &wrt) -> TensorExpr {
-        return cas::diff(expr, wrt);
+        return tenscas::diff(expr, wrt);
     }, py::arg("expr"), py::arg("wrt"),
     "Differentiate a tensor-to-scalar expression with respect to a tensor variable. "
     "Raises RuntimeError if wrt is not a symbol (named variable).");
@@ -114,12 +114,12 @@ void bind_cross_domain(py::module_ &m,
     // Private: numeric values of tensor and tensor-to-scalar expressions, used
     // by the tests to check derivatives.
     m.def("_evaluate", [](T2SExpr const &expr, py::dict const &values) {
-        cas::tensor_to_scalar_evaluator<double> evaluator;
+        tenscas::tensor_to_scalar_evaluator<double> evaluator;
         set_values(evaluator, values);
         return evaluator.apply(expr);
     }, py::arg("expr"), py::arg("values"));
     m.def("_evaluate", [](TensorExpr const &expr, py::dict const &values) {
-        cas::tensor_evaluator<double> evaluator;
+        tenscas::tensor_evaluator<double> evaluator;
         set_values(evaluator, values);
         auto const data = evaluator.apply(expr);
         std::size_t size = 1;
@@ -130,21 +130,21 @@ void bind_cross_domain(py::module_ &m,
 
     // TensorExpr with int/float (via ScalarExpr)
     tensor_cls.def("__mul__", [](TensorExpr const &a, double b) -> TensorExpr {
-        return a * cas::make_expression<cas::scalar_constant>(b);
+        return a * tenscas::make_expression<tenscas::scalar_constant>(b);
     });
     tensor_cls.def("__mul__", [](TensorExpr const &a, int b) -> TensorExpr {
-        return a * cas::make_expression<cas::scalar_constant>(b);
+        return a * tenscas::make_expression<tenscas::scalar_constant>(b);
     });
     tensor_cls.def("__rmul__", [](TensorExpr const &a, double b) -> TensorExpr {
-        return cas::make_expression<cas::scalar_constant>(b) * a;
+        return tenscas::make_expression<tenscas::scalar_constant>(b) * a;
     });
     tensor_cls.def("__rmul__", [](TensorExpr const &a, int b) -> TensorExpr {
-        return cas::make_expression<cas::scalar_constant>(b) * a;
+        return tenscas::make_expression<tenscas::scalar_constant>(b) * a;
     });
     tensor_cls.def("__truediv__", [](TensorExpr const &a, double b) -> TensorExpr {
-        return a / cas::make_expression<cas::scalar_constant>(b);
+        return a / tenscas::make_expression<tenscas::scalar_constant>(b);
     });
     tensor_cls.def("__truediv__", [](TensorExpr const &a, int b) -> TensorExpr {
-        return a / cas::make_expression<cas::scalar_constant>(b);
+        return a / tenscas::make_expression<tenscas::scalar_constant>(b);
     });
 }
