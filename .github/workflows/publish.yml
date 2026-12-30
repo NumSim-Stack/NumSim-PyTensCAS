@@ -35,8 +35,8 @@ jobs:
         run: cibuildwheel --output-dir wheelhouse
         env:
           NUMSIM_TENSCAS_SOURCE_DIR: ${{ github.workspace }}/tenscas-src
-          # Pass env into Linux Docker containers
-          CIBW_ENVIRONMENT_PASS_LINUX: NUMSIM_TENSCAS_SOURCE_DIR
+          # Linux wheels build in a container where the checkout is /project
+          CIBW_ENVIRONMENT_LINUX: NUMSIM_TENSCAS_SOURCE_DIR=/project/tenscas-src
           CIBW_ARCHS_MACOS: "arm64 x86_64"
           CIBW_ARCHS_LINUX: "x86_64"
           CIBW_ARCHS_WINDOWS: "AMD64"
