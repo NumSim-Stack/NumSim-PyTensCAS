@@ -17,12 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Check out numsim-cas alongside
+      # Check out TensCAS alongside
       - uses: actions/checkout@v4
         with:
-          repository: NumSim-Stack/numsim-cas
-          ref: 0efbb53314557c02c08a655d60c5efddcef2b694
-          path: numsim-cas-src
+          repository: NumSim-Stack/NumSim-TensCAS
+          ref: 6cebf4473aee00af40aab84039f41a03d777a155
+          path: tenscas-src
 
       - uses: actions/setup-python@v5
         with:
@@ -34,9 +34,9 @@ jobs:
       - name: Build wheels
         run: cibuildwheel --output-dir wheelhouse
         env:
-          NUMSIM_CAS_SOURCE_DIR: ${{ github.workspace }}/numsim-cas-src
+          NUMSIM_TENSCAS_SOURCE_DIR: ${{ github.workspace }}/tenscas-src
           # Pass env into Linux Docker containers
-          CIBW_ENVIRONMENT_PASS_LINUX: NUMSIM_CAS_SOURCE_DIR
+          CIBW_ENVIRONMENT_PASS_LINUX: NUMSIM_TENSCAS_SOURCE_DIR
           CIBW_ARCHS_MACOS: "arm64 x86_64"
           CIBW_ARCHS_LINUX: "x86_64"
           CIBW_ARCHS_WINDOWS: "AMD64"

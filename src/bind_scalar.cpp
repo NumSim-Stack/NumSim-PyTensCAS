@@ -1,110 +1,110 @@
 #include "common.h"
 
-#include <numsim_cas/basic_functions.h>
-#include <numsim_cas/scalar/scalar.h>
-#include <numsim_cas/scalar/scalar_constant.h>
-#include <numsim_cas/scalar/scalar_zero.h>
-#include <numsim_cas/scalar/scalar_one.h>
-#include <numsim_cas/scalar/scalar_globals.h>
-#include <numsim_cas/scalar/scalar_functions.h>
-#include <numsim_cas/scalar/scalar_operators.h>
-#include <numsim_cas/scalar/scalar_std.h>
-#include <numsim_cas/scalar/scalar_diff.h>
-#include <numsim_cas/scalar/visitors/scalar_differentiation.h>
-#include <numsim_cas/scalar/visitors/scalar_evaluator.h>
-#include <numsim_cas/scalar/scalar_assume.h>
+#include <numsim_tenscas/basic_functions.h>
+#include <numsim_tenscas/scalar/scalar.h>
+#include <numsim_tenscas/scalar/scalar_constant.h>
+#include <numsim_tenscas/scalar/scalar_zero.h>
+#include <numsim_tenscas/scalar/scalar_one.h>
+#include <numsim_tenscas/scalar/scalar_globals.h>
+#include <numsim_tenscas/scalar/scalar_functions.h>
+#include <numsim_tenscas/scalar/scalar_operators.h>
+#include <numsim_tenscas/scalar/scalar_std.h>
+#include <numsim_tenscas/scalar/scalar_diff.h>
+#include <numsim_tenscas/scalar/visitors/scalar_differentiation.h>
+#include <numsim_tenscas/scalar/visitors/scalar_evaluator.h>
+#include <numsim_tenscas/scalar/scalar_assume.h>
 
-namespace cas = numsim::cas;
+namespace tenscas = numsim::tenscas;
 
 void bind_scalar(py::module_ &m, py::class_<ScalarExpr> &cls) {
     // Construction
     m.def("variable", [](std::string const &name) -> ScalarExpr {
-        return cas::make_expression<cas::scalar>(name);
+        return tenscas::make_expression<tenscas::scalar>(name);
     }, py::arg("name"), "Create a scalar variable");
 
     m.def("variables", [](py::args names) {
         py::list result;
         for (auto &name : names) {
-            result.append(cas::make_expression<cas::scalar>(name.cast<std::string>()));
+            result.append(tenscas::make_expression<tenscas::scalar>(name.cast<std::string>()));
         }
         return result;
     }, "Create multiple scalar variables");
 
     m.def("constant", [](double value) -> ScalarExpr {
-        return cas::make_expression<cas::scalar_constant>(value);
+        return tenscas::make_expression<tenscas::scalar_constant>(value);
     }, py::arg("value"), "Create a scalar constant");
 
     m.def("constant", [](int value) -> ScalarExpr {
-        return cas::make_expression<cas::scalar_constant>(value);
+        return tenscas::make_expression<tenscas::scalar_constant>(value);
     }, py::arg("value"), "Create a scalar constant from integer");
 
     // Globals
-    m.attr("ZERO") = cas::get_scalar_zero();
-    m.attr("ONE") = cas::get_scalar_one();
+    m.attr("ZERO") = tenscas::get_scalar_zero();
+    m.attr("ONE") = tenscas::get_scalar_one();
 
     // Helpers
     m.def("is_zero", [](ScalarExpr const &e) {
-        return cas::is_same<cas::scalar_zero>(e);
+        return tenscas::is_same<tenscas::scalar_zero>(e);
     }, py::arg("expr"), "Check if expression is zero");
 
     m.def("is_one", [](ScalarExpr const &e) {
-        return cas::is_same<cas::scalar_one>(e);
+        return tenscas::is_same<tenscas::scalar_one>(e);
     }, py::arg("expr"), "Check if expression is one");
 
     m.def("is_constant", [](ScalarExpr const &e) {
-        return cas::is_constant(e);
+        return tenscas::is_constant(e);
     }, py::arg("expr"), "Check if expression is a constant");
 
     // Assumptions — set
     m.def("assume_positive", [](ScalarExpr e) {
-        e.assumption(cas::positive{});
+        e.assumption(tenscas::positive{});
     }, py::arg("expr"), "Assume expression is positive");
     m.def("assume_negative", [](ScalarExpr e) {
-        e.assumption(cas::negative{});
+        e.assumption(tenscas::negative{});
     }, py::arg("expr"), "Assume expression is negative");
     m.def("assume_nonnegative", [](ScalarExpr e) {
-        e.assumption(cas::nonnegative{});
+        e.assumption(tenscas::nonnegative{});
     }, py::arg("expr"), "Assume expression is nonnegative");
     m.def("assume_nonpositive", [](ScalarExpr e) {
-        e.assumption(cas::nonpositive{});
+        e.assumption(tenscas::nonpositive{});
     }, py::arg("expr"), "Assume expression is nonpositive");
     m.def("assume_nonzero", [](ScalarExpr e) {
-        e.assumption(cas::nonzero{});
+        e.assumption(tenscas::nonzero{});
     }, py::arg("expr"), "Assume expression is nonzero");
     m.def("assume_integer", [](ScalarExpr e) {
-        e.assumption(cas::integer{});
+        e.assumption(tenscas::integer{});
     }, py::arg("expr"), "Assume expression is an integer");
     m.def("assume_real", [](ScalarExpr e) {
-        e.assumption(cas::real_tag{});
+        e.assumption(tenscas::real_tag{});
     }, py::arg("expr"), "Assume expression is real");
 
     // Assumptions — query
     m.def("is_positive", [](ScalarExpr const &e) {
-        return cas::is_positive(e);
+        return tenscas::is_positive(e);
     }, py::arg("expr"), "Check if expression is positive");
     m.def("is_negative", [](ScalarExpr const &e) {
-        return cas::is_negative(e);
+        return tenscas::is_negative(e);
     }, py::arg("expr"), "Check if expression is negative");
     m.def("is_nonnegative", [](ScalarExpr const &e) {
-        return cas::is_nonnegative(e);
+        return tenscas::is_nonnegative(e);
     }, py::arg("expr"), "Check if expression is nonnegative");
     m.def("is_nonpositive", [](ScalarExpr const &e) {
-        return cas::is_nonpositive(e);
+        return tenscas::is_nonpositive(e);
     }, py::arg("expr"), "Check if expression is nonpositive");
     m.def("is_nonzero", [](ScalarExpr const &e) {
-        return cas::is_nonzero(e);
+        return tenscas::is_nonzero(e);
     }, py::arg("expr"), "Check if expression is nonzero");
 
     // Differentiation
     m.def("diff", [](ScalarExpr const &expr, ScalarExpr const &wrt) -> ScalarExpr {
-        return cas::diff(expr, wrt);
+        return tenscas::diff(expr, wrt);
     }, py::arg("expr"), py::arg("wrt"),
     "Differentiate expr with respect to wrt. "
     "Raises RuntimeError if wrt is not a symbol (named variable).");
 
     // Evaluation
     m.def("evaluate", [](ScalarExpr const &expr, py::dict const &values) {
-        cas::scalar_evaluator<double> evaluator;
+        tenscas::scalar_evaluator<double> evaluator;
         for (auto &[key, val] : values) {
             evaluator.set(key.cast<ScalarExpr>(), val.cast<double>());
         }
@@ -112,33 +112,33 @@ void bind_scalar(py::module_ &m, py::class_<ScalarExpr> &cls) {
     }, py::arg("expr"), py::arg("values"), "Evaluate expression with given variable values");
 
     // Scalar functions (module-level)
-    m.def("sin", [](ScalarExpr const &e) -> ScalarExpr { return cas::sin(e); }, py::arg("expr"));
-    m.def("cos", [](ScalarExpr const &e) -> ScalarExpr { return cas::cos(e); }, py::arg("expr"));
-    m.def("tan", [](ScalarExpr const &e) -> ScalarExpr { return cas::tan(e); }, py::arg("expr"));
-    m.def("asin", [](ScalarExpr const &e) -> ScalarExpr { return cas::asin(e); }, py::arg("expr"));
-    m.def("acos", [](ScalarExpr const &e) -> ScalarExpr { return cas::acos(e); }, py::arg("expr"));
-    m.def("atan", [](ScalarExpr const &e) -> ScalarExpr { return cas::atan(e); }, py::arg("expr"));
-    m.def("exp", [](ScalarExpr const &e) -> ScalarExpr { return cas::exp(e); }, py::arg("expr"));
-    m.def("log", [](ScalarExpr const &e) -> ScalarExpr { return cas::log(e); }, py::arg("expr"));
-    m.def("sqrt", [](ScalarExpr const &e) -> ScalarExpr { return cas::sqrt(e); }, py::arg("expr"));
-    m.def("abs", [](ScalarExpr const &e) -> ScalarExpr { return cas::abs(e); }, py::arg("expr"));
-    m.def("sign", [](ScalarExpr const &e) -> ScalarExpr { return cas::sign(e); }, py::arg("expr"));
+    m.def("sin", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::sin(e); }, py::arg("expr"));
+    m.def("cos", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::cos(e); }, py::arg("expr"));
+    m.def("tan", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::tan(e); }, py::arg("expr"));
+    m.def("asin", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::asin(e); }, py::arg("expr"));
+    m.def("acos", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::acos(e); }, py::arg("expr"));
+    m.def("atan", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::atan(e); }, py::arg("expr"));
+    m.def("exp", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::exp(e); }, py::arg("expr"));
+    m.def("log", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::log(e); }, py::arg("expr"));
+    m.def("sqrt", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::sqrt(e); }, py::arg("expr"));
+    m.def("abs", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::abs(e); }, py::arg("expr"));
+    m.def("sign", [](ScalarExpr const &e) -> ScalarExpr { return tenscas::sign(e); }, py::arg("expr"));
     m.def("pow", [](ScalarExpr const &base, ScalarExpr const &exp) -> ScalarExpr {
-        return cas::pow(base, exp);
+        return tenscas::pow(base, exp);
     }, py::arg("base"), py::arg("exp"));
     m.def("pow", [](ScalarExpr const &base, int exp) -> ScalarExpr {
-        return cas::pow(base, std::move(exp));
+        return tenscas::pow(base, std::move(exp));
     }, py::arg("base"), py::arg("exp"));
     m.def("pow", [](ScalarExpr const &base, double exp) -> ScalarExpr {
-        return cas::pow(base, std::move(exp));
+        return tenscas::pow(base, std::move(exp));
     }, py::arg("base"), py::arg("exp"));
 
     // String representation
     cls.def("__repr__", [](ScalarExpr const &e) {
-        return cas::to_string(e);
+        return tenscas::to_string(e);
     });
     cls.def("__str__", [](ScalarExpr const &e) {
-        return cas::to_string(e);
+        return tenscas::to_string(e);
     });
 
     // Comparison and hashing
@@ -156,9 +156,9 @@ void bind_scalar(py::module_ &m, py::class_<ScalarExpr> &cls) {
     cls.def("__mul__", [](ScalarExpr const &a, ScalarExpr const &b) -> ScalarExpr { return a * b; });
     cls.def("__truediv__", [](ScalarExpr const &a, ScalarExpr const &b) -> ScalarExpr { return a / b; });
     cls.def("__neg__", [](ScalarExpr const &a) -> ScalarExpr { return -a; });
-    cls.def("__pow__", [](ScalarExpr const &a, ScalarExpr const &b) -> ScalarExpr { return cas::pow(a, b); });
-    cls.def("__pow__", [](ScalarExpr const &a, int b) -> ScalarExpr { return cas::pow(a, std::move(b)); });
-    cls.def("__pow__", [](ScalarExpr const &a, double b) -> ScalarExpr { return cas::pow(a, std::move(b)); });
+    cls.def("__pow__", [](ScalarExpr const &a, ScalarExpr const &b) -> ScalarExpr { return tenscas::pow(a, b); });
+    cls.def("__pow__", [](ScalarExpr const &a, int b) -> ScalarExpr { return tenscas::pow(a, std::move(b)); });
+    cls.def("__pow__", [](ScalarExpr const &a, double b) -> ScalarExpr { return tenscas::pow(a, std::move(b)); });
 
     // In-place operators
     cls.def("__iadd__", [](ScalarExpr &a, ScalarExpr const &b) -> ScalarExpr & { a += b; return a; });
@@ -166,53 +166,53 @@ void bind_scalar(py::module_ &m, py::class_<ScalarExpr> &cls) {
 
     // Arithmetic with Python numeric types (right-hand side)
     cls.def("__add__", [](ScalarExpr const &a, double b) -> ScalarExpr {
-        return a + cas::make_expression<cas::scalar_constant>(b);
+        return a + tenscas::make_expression<tenscas::scalar_constant>(b);
     });
     cls.def("__sub__", [](ScalarExpr const &a, double b) -> ScalarExpr {
-        return a - cas::make_expression<cas::scalar_constant>(b);
+        return a - tenscas::make_expression<tenscas::scalar_constant>(b);
     });
     cls.def("__mul__", [](ScalarExpr const &a, double b) -> ScalarExpr {
-        return a * cas::make_expression<cas::scalar_constant>(b);
+        return a * tenscas::make_expression<tenscas::scalar_constant>(b);
     });
     cls.def("__truediv__", [](ScalarExpr const &a, double b) -> ScalarExpr {
-        return a / cas::make_expression<cas::scalar_constant>(b);
+        return a / tenscas::make_expression<tenscas::scalar_constant>(b);
     });
     cls.def("__add__", [](ScalarExpr const &a, int b) -> ScalarExpr {
-        return a + cas::make_expression<cas::scalar_constant>(b);
+        return a + tenscas::make_expression<tenscas::scalar_constant>(b);
     });
     cls.def("__sub__", [](ScalarExpr const &a, int b) -> ScalarExpr {
-        return a - cas::make_expression<cas::scalar_constant>(b);
+        return a - tenscas::make_expression<tenscas::scalar_constant>(b);
     });
     cls.def("__mul__", [](ScalarExpr const &a, int b) -> ScalarExpr {
-        return a * cas::make_expression<cas::scalar_constant>(b);
+        return a * tenscas::make_expression<tenscas::scalar_constant>(b);
     });
     cls.def("__truediv__", [](ScalarExpr const &a, int b) -> ScalarExpr {
-        return a / cas::make_expression<cas::scalar_constant>(b);
+        return a / tenscas::make_expression<tenscas::scalar_constant>(b);
     });
 
     // Reflected operators (numeric op ScalarExpr)
     cls.def("__radd__", [](ScalarExpr const &a, double b) -> ScalarExpr {
-        return cas::make_expression<cas::scalar_constant>(b) + a;
+        return tenscas::make_expression<tenscas::scalar_constant>(b) + a;
     });
     cls.def("__rsub__", [](ScalarExpr const &a, double b) -> ScalarExpr {
-        return cas::make_expression<cas::scalar_constant>(b) - a;
+        return tenscas::make_expression<tenscas::scalar_constant>(b) - a;
     });
     cls.def("__rmul__", [](ScalarExpr const &a, double b) -> ScalarExpr {
-        return cas::make_expression<cas::scalar_constant>(b) * a;
+        return tenscas::make_expression<tenscas::scalar_constant>(b) * a;
     });
     cls.def("__rtruediv__", [](ScalarExpr const &a, double b) -> ScalarExpr {
-        return cas::make_expression<cas::scalar_constant>(b) / a;
+        return tenscas::make_expression<tenscas::scalar_constant>(b) / a;
     });
     cls.def("__radd__", [](ScalarExpr const &a, int b) -> ScalarExpr {
-        return cas::make_expression<cas::scalar_constant>(b) + a;
+        return tenscas::make_expression<tenscas::scalar_constant>(b) + a;
     });
     cls.def("__rsub__", [](ScalarExpr const &a, int b) -> ScalarExpr {
-        return cas::make_expression<cas::scalar_constant>(b) - a;
+        return tenscas::make_expression<tenscas::scalar_constant>(b) - a;
     });
     cls.def("__rmul__", [](ScalarExpr const &a, int b) -> ScalarExpr {
-        return cas::make_expression<cas::scalar_constant>(b) * a;
+        return tenscas::make_expression<tenscas::scalar_constant>(b) * a;
     });
     cls.def("__rtruediv__", [](ScalarExpr const &a, int b) -> ScalarExpr {
-        return cas::make_expression<cas::scalar_constant>(b) / a;
+        return tenscas::make_expression<tenscas::scalar_constant>(b) / a;
     });
 }

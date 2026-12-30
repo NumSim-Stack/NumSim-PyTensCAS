@@ -9,9 +9,9 @@ __pycache__/
 # virtual environments (never inside the package directory)
 venv/
 env/
-numsim_cas_env/
-/numsim_cas/bin/
-/numsim_cas/lib/
-/numsim_cas/lib64
-/numsim_cas/include/
-/numsim_cas/pyvenv.cfg
+numsim_tenscas_env/
+/numsim_tenscas/bin/
+/numsim_tenscas/lib/
+/numsim_tenscas/lib64
+/numsim_tenscas/include/
+/numsim_tenscas/pyvenv.cfg
