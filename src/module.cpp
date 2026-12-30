@@ -1,7 +1,7 @@
 #include "common.h"
 
 PYBIND11_MODULE(_core, m) {
-    m.doc() = "Python bindings for numsim-cas symbolic algebra library";
+    m.doc() = "Python bindings for the TensCAS symbolic algebra library";
 
     auto scalar_cls = py::class_<ScalarExpr>(m, "ScalarExpr");
     auto tensor_cls = py::class_<TensorExpr>(m, "TensorExpr");

@@ -1,12 +1,12 @@
 #include "common.h"
 
-#include <numsim_cas/parser/parser.h>
+#include <numsim_tenscas/parser/parser.h>
 
 #include <string>
 #include <string_view>
 
-namespace cas = numsim::cas;
-namespace parser = numsim::cas::parser;
+namespace tenscas = numsim::tenscas;
+namespace parser = numsim::tenscas::parser;
 
 namespace {
 
