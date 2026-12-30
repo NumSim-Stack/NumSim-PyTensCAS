@@ -1,9 +1,9 @@
 import pytest
 
-import numsim_cas as cas
-from numsim_cas._core import _raise
+import numsim_tenscas as tenscas
+from numsim_tenscas._core import _raise
 
-# class name -> base, as NUMSIM_CAS_ERROR_LIST in cas_error.h
+# class name -> base, as NUMSIM_TENSCAS_ERROR_LIST in cas_error.h
 ERRORS = {
     "cas_error": RuntimeError,
     "evaluation_error": "cas_error",
@@ -16,63 +16,63 @@ ERRORS = {
 
 
 def test_exposed_classes():
-    exposed = {name for name in dir(cas) if name.endswith("_error")}
+    exposed = {name for name in dir(tenscas) if name.endswith("_error")}
     assert exposed == set(ERRORS)
 
 
 @pytest.mark.parametrize("name", ERRORS)
 def test_class_and_translator(name):
-    error = getattr(cas, name)
+    error = getattr(tenscas, name)
     base = ERRORS[name]
-    assert error.__bases__ == (getattr(cas, base) if base != RuntimeError else base,)
+    assert error.__bases__ == (getattr(tenscas, base) if base != RuntimeError else base,)
     with pytest.raises(RuntimeError) as caught:
         _raise(name)
     assert type(caught.value) is error
 
 
 def test_evaluation_error():
-    x = cas.variable("x")
-    with pytest.raises(cas.evaluation_error, match="symbol not found"):
-        cas.evaluate(x, {})
+    x = tenscas.variable("x")
+    with pytest.raises(tenscas.evaluation_error, match="symbol not found"):
+        tenscas.evaluate(x, {})
 
 
 def test_not_implemented_error():
-    A = cas.tensor_variable("A", dim=3, rank=2)
-    n = cas.variable("n")
-    with pytest.raises(cas.not_implemented_error, match="non-constant exponent"):
-        cas.diff(A ** n, A)
+    A = tenscas.tensor_variable("A", dim=3, rank=2)
+    n = tenscas.variable("n")
+    with pytest.raises(tenscas.not_implemented_error, match="non-constant exponent"):
+        tenscas.diff(A ** n, A)
 
 
 def test_invalid_expression_error():
-    T = cas.tensor_variable("T", dim=3, rank=2)
-    with pytest.raises(cas.invalid_expression_error, match="must be a symbol"):
-        cas.diff(T, T * T)
+    T = tenscas.tensor_variable("T", dim=3, rank=2)
+    with pytest.raises(tenscas.invalid_expression_error, match="must be a symbol"):
+        tenscas.diff(T, T * T)
 
 
 def test_invalid_assumption_error():
-    A = cas.tensor_variable("A", dim=3, rank=2)
-    B = cas.tensor_variable("B", dim=3, rank=2)
-    with pytest.raises(cas.invalid_assumption_error):
-        cas.assume_symmetric(A + B)
+    A = tenscas.tensor_variable("A", dim=3, rank=2)
+    B = tenscas.tensor_variable("B", dim=3, rank=2)
+    with pytest.raises(tenscas.invalid_assumption_error):
+        tenscas.assume_symmetric(A + B)
 
 
 def test_depth_limit_error():
-    expr = cas.variable("x")
-    with pytest.raises(cas.depth_limit_error, match="set_max_expression_depth"):
-        for _ in range(cas.default_max_expression_depth + 1):
-            expr = cas.sin(expr)
+    expr = tenscas.variable("x")
+    with pytest.raises(tenscas.depth_limit_error, match="set_max_expression_depth"):
+        for _ in range(tenscas.default_max_expression_depth + 1):
+            expr = tenscas.sin(expr)
 
 
 def test_set_max_expression_depth():
-    default = cas.max_expression_depth()
-    assert default == cas.default_max_expression_depth
+    default = tenscas.max_expression_depth()
+    assert default == tenscas.default_max_expression_depth
     try:
-        cas.set_max_expression_depth(default + 100)
-        expr = cas.variable("x")
+        tenscas.set_max_expression_depth(default + 100)
+        expr = tenscas.variable("x")
         for _ in range(default + 50):
-            expr = cas.sin(expr)
-        assert cas.max_expression_depth() == default + 100
+            expr = tenscas.sin(expr)
+        assert tenscas.max_expression_depth() == default + 100
         with pytest.raises(ValueError):
-            cas.set_max_expression_depth(0)
+            tenscas.set_max_expression_depth(0)
     finally:
-        cas.set_max_expression_depth(default)
+        tenscas.set_max_expression_depth(default)
