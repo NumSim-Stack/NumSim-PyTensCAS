@@ -1,30 +1,30 @@
 import pytest
-import numsim_cas as cas
+import numsim_tenscas as tenscas
 
 
 class TestScalarConstruction:
     def test_variable(self):
-        x = cas.variable("x")
+        x = tenscas.variable("x")
         assert str(x) == "x"
 
     def test_variables(self):
-        result = cas.variables("x", "y", "z")
+        result = tenscas.variables("x", "y", "z")
         assert len(result) == 3
         assert str(result[0]) == "x"
         assert str(result[1]) == "y"
         assert str(result[2]) == "z"
 
     def test_constant_int(self):
-        c = cas.constant(5)
+        c = tenscas.constant(5)
         assert "5" in str(c)
 
     def test_constant_float(self):
-        c = cas.constant(3.14)
+        c = tenscas.constant(3.14)
         assert "3.14" in str(c)
 
     def test_globals(self):
-        assert cas.is_zero(cas.ZERO)
-        assert cas.is_one(cas.ONE)
+        assert tenscas.is_zero(tenscas.ZERO)
+        assert tenscas.is_one(tenscas.ONE)
 
 
 class TestScalarOperators:
@@ -65,13 +65,13 @@ class TestScalarOperators:
         assert "2" in s and "x" in s
 
     def test_iadd(self, x, y):
-        result = cas.variable("x")
+        result = tenscas.variable("x")
         result += y
         s = str(result)
         assert "x" in s and "y" in s
 
     def test_imul(self, x, y):
-        result = cas.variable("x")
+        result = tenscas.variable("x")
         result *= y
         s = str(result)
         assert "x" in s and "y" in s
@@ -113,126 +113,126 @@ class TestScalarWithNumeric:
 
 class TestScalarFunctions:
     def test_sin(self, x):
-        result = cas.sin(x)
+        result = tenscas.sin(x)
         assert "sin" in str(result)
 
     def test_cos(self, x):
-        result = cas.cos(x)
+        result = tenscas.cos(x)
         assert "cos" in str(result)
 
     def test_tan(self, x):
-        result = cas.tan(x)
+        result = tenscas.tan(x)
         assert "tan" in str(result)
 
     def test_asin(self, x):
-        result = cas.asin(x)
+        result = tenscas.asin(x)
         assert "asin" in str(result)
 
     def test_acos(self, x):
-        result = cas.acos(x)
+        result = tenscas.acos(x)
         assert "acos" in str(result)
 
     def test_atan(self, x):
-        result = cas.atan(x)
+        result = tenscas.atan(x)
         assert "atan" in str(result)
 
     def test_exp(self, x):
-        result = cas.exp(x)
+        result = tenscas.exp(x)
         assert "exp" in str(result)
 
     def test_log(self, x):
-        result = cas.log(x)
+        result = tenscas.log(x)
         assert "log" in str(result) or "ln" in str(result)
 
     def test_sqrt(self, x):
-        result = cas.sqrt(x)
+        result = tenscas.sqrt(x)
         assert "sqrt" in str(result)
 
     def test_abs(self, x):
-        result = cas.abs(x)
+        result = tenscas.abs(x)
         assert "abs" in str(result)
 
     def test_sign(self, x):
-        result = cas.sign(x)
+        result = tenscas.sign(x)
         assert "sign" in str(result) or "sgn" in str(result)
 
     def test_pow_function(self, x):
-        result = cas.pow(x, 3)
+        result = tenscas.pow(x, 3)
         assert "x" in str(result)
 
 
 class TestScalarDifferentiation:
     def test_diff_variable(self, x):
-        result = cas.diff(x, x)
-        assert cas.is_one(result)
+        result = tenscas.diff(x, x)
+        assert tenscas.is_one(result)
 
     def test_diff_other_variable(self, x, y):
-        result = cas.diff(x, y)
-        assert cas.is_zero(result)
+        result = tenscas.diff(x, y)
+        assert tenscas.is_zero(result)
 
     def test_diff_sum(self, x, y):
         expr = x + y
-        result = cas.diff(expr, x)
-        assert cas.is_one(result)
+        result = tenscas.diff(expr, x)
+        assert tenscas.is_one(result)
 
     def test_diff_product(self, x, y):
         expr = x * y
-        result = cas.diff(expr, x)
+        result = tenscas.diff(expr, x)
         # d(x*y)/dx = y
         assert str(result) == "y" or "y" in str(result)
 
     def test_diff_power(self, x):
         expr = x ** 2
-        result = cas.diff(expr, x)
+        result = tenscas.diff(expr, x)
         s = str(result)
         assert "x" in s and "2" in s
 
     def test_diff_sin(self, x):
-        expr = cas.sin(x)
-        result = cas.diff(expr, x)
+        expr = tenscas.sin(x)
+        result = tenscas.diff(expr, x)
         assert "cos" in str(result)
 
 
 class TestScalarEvaluation:
     def test_evaluate_variable(self, x):
-        result = cas.evaluate(x, {x: 5.0})
+        result = tenscas.evaluate(x, {x: 5.0})
         assert result == pytest.approx(5.0)
 
     def test_evaluate_constant(self):
-        c = cas.constant(3.14)
-        result = cas.evaluate(c, {})
+        c = tenscas.constant(3.14)
+        result = tenscas.evaluate(c, {})
         assert result == pytest.approx(3.14)
 
     def test_evaluate_sum(self, x, y):
         expr = x + y
-        result = cas.evaluate(expr, {x: 1.0, y: 2.0})
+        result = tenscas.evaluate(expr, {x: 1.0, y: 2.0})
         assert result == pytest.approx(3.0)
 
     def test_evaluate_product(self, x, y):
         expr = x * y
-        result = cas.evaluate(expr, {x: 3.0, y: 4.0})
+        result = tenscas.evaluate(expr, {x: 3.0, y: 4.0})
         assert result == pytest.approx(12.0)
 
     def test_evaluate_power(self, x):
         expr = x ** 3
-        result = cas.evaluate(expr, {x: 2.0})
+        result = tenscas.evaluate(expr, {x: 2.0})
         assert result == pytest.approx(8.0)
 
     def test_evaluate_complex_expr(self, x, y):
         expr = x ** 2 + 2 * x * y
-        result = cas.evaluate(expr, {x: 1.0, y: 2.0})
+        result = tenscas.evaluate(expr, {x: 1.0, y: 2.0})
         assert result == pytest.approx(5.0)
 
     def test_evaluate_sin(self, x):
         import math
-        expr = cas.sin(x)
-        result = cas.evaluate(expr, {x: math.pi / 2})
+        expr = tenscas.sin(x)
+        result = tenscas.evaluate(expr, {x: math.pi / 2})
         assert result == pytest.approx(1.0)
 
 
 class TestScalarComparison:
     def test_equality(self, x):
-        x2 = cas.variable("x")
+        x2 = tenscas.variable("x")
         assert x == x2
 
     def test_inequality(self, x, y):
@@ -243,62 +243,62 @@ class TestScalarComparison:
         assert isinstance(h, int)
 
     def test_hash_consistency(self, x):
-        x2 = cas.variable("x")
+        x2 = tenscas.variable("x")
         assert hash(x) == hash(x2)
 
 
 class TestScalarAssumptions:
     def test_assume_positive_query(self):
-        x = cas.variable("x")
-        assert not cas.is_positive(x)
-        cas.assume_positive(x)
-        assert cas.is_positive(x)
-        assert cas.is_nonnegative(x)
-        assert cas.is_nonzero(x)
+        x = tenscas.variable("x")
+        assert not tenscas.is_positive(x)
+        tenscas.assume_positive(x)
+        assert tenscas.is_positive(x)
+        assert tenscas.is_nonnegative(x)
+        assert tenscas.is_nonzero(x)
 
     def test_assume_negative_query(self):
-        x = cas.variable("x")
-        cas.assume_negative(x)
-        assert cas.is_negative(x)
-        assert cas.is_nonpositive(x)
-        assert cas.is_nonzero(x)
+        x = tenscas.variable("x")
+        tenscas.assume_negative(x)
+        assert tenscas.is_negative(x)
+        assert tenscas.is_nonpositive(x)
+        assert tenscas.is_nonzero(x)
 
     def test_assume_nonnegative_query(self):
-        x = cas.variable("x")
-        cas.assume_nonnegative(x)
-        assert cas.is_nonnegative(x)
+        x = tenscas.variable("x")
+        tenscas.assume_nonnegative(x)
+        assert tenscas.is_nonnegative(x)
 
     def test_assume_nonpositive_query(self):
-        x = cas.variable("x")
-        cas.assume_nonpositive(x)
-        assert cas.is_nonpositive(x)
+        x = tenscas.variable("x")
+        tenscas.assume_nonpositive(x)
+        assert tenscas.is_nonpositive(x)
 
     def test_assume_nonzero_query(self):
-        x = cas.variable("x")
-        cas.assume_nonzero(x)
-        assert cas.is_nonzero(x)
+        x = tenscas.variable("x")
+        tenscas.assume_nonzero(x)
+        assert tenscas.is_nonzero(x)
 
     def test_assume_integer(self):
-        x = cas.variable("x")
-        cas.assume_integer(x)
+        x = tenscas.variable("x")
+        tenscas.assume_integer(x)
         # integer implies real
-        assert cas.is_positive(x) is False or True  # just check no crash
+        assert tenscas.is_positive(x) is False or True  # just check no crash
 
     def test_assume_real(self):
-        x = cas.variable("x")
-        cas.assume_real(x)
+        x = tenscas.variable("x")
+        tenscas.assume_real(x)
         # just verify no crash and the call works
 
     def test_abs_simplification_positive(self):
-        x = cas.variable("x")
-        cas.assume_positive(x)
-        result = cas.abs(x)
+        x = tenscas.variable("x")
+        tenscas.assume_positive(x)
+        result = tenscas.abs(x)
         # abs(x) should simplify to x when x is positive
         assert str(result) == "x"
 
     def test_sign_simplification_positive(self):
-        x = cas.variable("x")
-        cas.assume_positive(x)
-        result = cas.sign(x)
+        x = tenscas.variable("x")
+        tenscas.assume_positive(x)
+        result = tenscas.sign(x)
         # sign(x) should simplify to 1 when x is positive
-        assert cas.is_one(result)
+        assert tenscas.is_one(result)
