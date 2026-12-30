@@ -39,8 +39,15 @@ void bind_errors(py::module_ &m) {
         tenscas::default_max_expression_depth;
     m.def("max_expression_depth", &tenscas::max_expression_depth,
           "How deeply an expression may nest");
-    m.def("set_max_expression_depth", &tenscas::set_max_expression_depth,
-          py::arg("depth"),
-          "Set the nesting limit for the whole process, all threads. A deeper "
-          "expression needs more thread stack.");
+    // TensCAS reports a depth out of range as invalid_expression_error; to
+    // Python it is a bad argument, so it stays a ValueError.
+    m.def("set_max_expression_depth", [](std::size_t depth) {
+        try {
+            tenscas::set_max_expression_depth(depth);
+        } catch (tenscas::invalid_expression_error const &error) {
+            throw py::value_error(error.what());
+        }
+    }, py::arg("depth"),
+       "Set the nesting limit for the whole process, all threads. A deeper "
+       "expression needs more thread stack.");
 }
