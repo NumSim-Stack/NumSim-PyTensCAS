@@ -1,17 +1,17 @@
 """Scalar symbolic expressions: variables, constants, and algebraic simplification."""
 
-import numsim_cas as cas
+import numsim_tenscas as tenscas
 
 # --- Variables and constants ---
-x = cas.variable("x")
-y = cas.variable("y")
-c = cas.constant(3)
+x = tenscas.variable("x")
+y = tenscas.variable("y")
+c = tenscas.constant(3)
 
 print("x       =", x)
 print("y       =", y)
 print("c       =", c)
-print("ZERO    =", cas.ZERO)
-print("ONE     =", cas.ONE)
+print("ZERO    =", tenscas.ZERO)
+print("ONE     =", tenscas.ONE)
 print()
 
 # --- Arithmetic operators ---
@@ -26,20 +26,20 @@ print()
 # --- Automatic simplification ---
 print("x + x       =", x + x)          # 2*x
 print("x * x       =", x * x)          # pow(x,2)
-print("x + 0       =", x + cas.ZERO)   # x
-print("x * 1       =", x * cas.ONE)    # x
-print("x * 0       =", x * cas.ZERO)   # 0
+print("x + 0       =", x + tenscas.ZERO)   # x
+print("x * 1       =", x * tenscas.ONE)    # x
+print("x * 0       =", x * tenscas.ZERO)   # 0
 print("x - x       =", x - x)          # 0
 print("3 * x + 2   =", 3 * x + 2)
 print()
 
 # --- Math functions ---
-print("sin(x)  =", cas.sin(x))
-print("cos(x)  =", cas.cos(x))
-print("exp(x)  =", cas.exp(x))
-print("log(x)  =", cas.log(x))
-print("sqrt(x) =", cas.sqrt(x))
-print("abs(x)  =", cas.abs(x))
+print("sin(x)  =", tenscas.sin(x))
+print("cos(x)  =", tenscas.cos(x))
+print("exp(x)  =", tenscas.exp(x))
+print("log(x)  =", tenscas.log(x))
+print("sqrt(x) =", tenscas.sqrt(x))
+print("abs(x)  =", tenscas.abs(x))
 print()
 
 # --- Building compound expressions ---

@@ -1,22 +1,22 @@
 """Tensor-to-scalar expressions: trace, determinant, norm, and algebra."""
 
-import numsim_cas as cas
+import numsim_tenscas as tenscas
 
 dim = 3
-X = cas.tensor_variable("X", dim=dim, rank=2)
-Y = cas.tensor_variable("Y", dim=dim, rank=2)
+X = tenscas.tensor_variable("X", dim=dim, rank=2)
+Y = tenscas.tensor_variable("Y", dim=dim, rank=2)
 
 # --- Construction from tensors ---
-print("trace(X)    =", cas.trace(X))
-print("det(X)      =", cas.det(X))
-print("norm(X)     =", cas.norm(X))
-print("dot(X)      =", cas.dot(X))
+print("trace(X)    =", tenscas.trace(X))
+print("det(X)      =", tenscas.det(X))
+print("norm(X)     =", tenscas.norm(X))
+print("dot(X)      =", tenscas.dot(X))
 print()
 
 # --- Algebra on tensor-to-scalar expressions ---
-trX = cas.trace(X)
-trY = cas.trace(Y)
-detX = cas.det(X)
+trX = tenscas.trace(X)
+trY = tenscas.trace(Y)
+detX = tenscas.det(X)
 
 print("tr(X) + tr(Y)  =", trX + trY)
 print("tr(X) - tr(Y)  =", trX - trY)
@@ -33,14 +33,14 @@ print("tr(X) / 3       =", trX / 3)
 print()
 
 # --- Functions on t2s expressions ---
-print("log(det(X))     =", cas.log(detX))
-print("pow(tr(X), 3)   =", cas.pow(trX, 3))
+print("log(det(X))     =", tenscas.log(detX))
+print("pow(tr(X), 3)   =", tenscas.pow(trX, 3))
 print()
 
 # --- Compound expressions ---
 # A common invariant: I1 = tr(X), I2 = 0.5*(tr(X)^2 - tr(X*X)), I3 = det(X)
-I1 = cas.trace(X)
-I3 = cas.det(X)
+I1 = tenscas.trace(X)
+I3 = tenscas.det(X)
 
 print("I1 = tr(X)      =", I1)
 print("I3 = det(X)     =", I3)
