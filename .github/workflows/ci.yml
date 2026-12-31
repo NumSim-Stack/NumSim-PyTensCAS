@@ -33,10 +33,12 @@ jobs:
         run: |
           pin=$(sed -n 's/^set(NUMSIM_TENSCAS_GIT_TAG "\([0-9a-f]\{40\}\)".*/\1/p' CMakeLists.txt)
           test -n "$pin" || { echo "no commit hash in CMakeLists.txt"; exit 1; }
-          for f in .github/workflows/ci.yml .github/workflows/publish.yml; do
-            ref=$(awk '$1 == "ref:" { print $2 }' "$f")
-            test "$ref" = "$pin" || { echo "$f pins '$ref', CMakeLists.txt pins $pin"; exit 1; }
-          done
+          # every workflow checkout ref, and every commit hash in any tracked file
+          # (hash-pinned workflow actions excepted), must be the pin
+          bad=$( { git grep -nE '^[[:space:]]*ref:' -- .github/workflows
+                   git grep -nIwE '[0-9a-f]{40}' |
+                     grep -vE '^\.github/workflows/[^:]+:[0-9]+:[[:space:]]*(- )?uses:'; } | grep -vF "$pin" || true)
+          test -z "$bad" || { echo "differs from the pin $pin:"; echo "$bad"; exit 1; }
 
       - uses: actions/checkout@v4
         with:
