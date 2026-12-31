@@ -15,7 +15,7 @@ set(NUMSIM_TENSCAS_SOURCE_DIR "" CACHE PATH
 set(NUMSIM_TENSCAS_GIT_REPO "https://github.com/NumSim-Stack/NumSim-TensCAS.git" CACHE STRING
     "Git repository URL for TensCAS")
 # Pinned to a TensCAS main commit; moves to the v1.0.0 tag once it exists.
-set(NUMSIM_TENSCAS_GIT_TAG "6cebf4473aee00af40aab84039f41a03d777a155" CACHE STRING
+set(NUMSIM_TENSCAS_GIT_TAG "589a8b22b6d2001b55dfeb80fc2d7380839e3f89" CACHE STRING
     "Git commit/tag/branch for TensCAS")
 
 if(NUMSIM_TENSCAS_SOURCE_DIR)

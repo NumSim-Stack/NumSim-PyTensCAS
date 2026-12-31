@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: NumSim-Stack/NumSim-TensCAS
-          ref: 6cebf4473aee00af40aab84039f41a03d777a155
+          ref: 589a8b22b6d2001b55dfeb80fc2d7380839e3f89
           path: tenscas-src
 
       - uses: actions/setup-python@v5

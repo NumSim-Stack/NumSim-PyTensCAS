@@ -3,15 +3,15 @@ import pytest
 import numsim_tenscas as tenscas
 from numsim_tenscas._core import _raise
 
-# class name -> base, as NUMSIM_TENSCAS_ERROR_LIST in cas_error.h
+# class name -> base, as NUMSIM_TENSCAS_ERROR_LIST in tenscas_error.h
 ERRORS = {
-    "cas_error": RuntimeError,
-    "evaluation_error": "cas_error",
-    "not_implemented_error": "cas_error",
-    "invalid_expression_error": "cas_error",
-    "invalid_assumption_error": "cas_error",
-    "internal_error": "cas_error",
-    "depth_limit_error": "cas_error",
+    "tenscas_error": RuntimeError,
+    "evaluation_error": "tenscas_error",
+    "not_implemented_error": "tenscas_error",
+    "invalid_expression_error": "tenscas_error",
+    "invalid_assumption_error": "tenscas_error",
+    "internal_error": "tenscas_error",
+    "depth_limit_error": "tenscas_error",
 }
 
 
