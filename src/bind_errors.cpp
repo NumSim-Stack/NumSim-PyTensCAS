@@ -1,6 +1,6 @@
 #include "common.h"
 
-#include <numsim_tenscas/core/cas_error.h>
+#include <numsim_tenscas/core/tenscas_error.h>
 #include <numsim_tenscas/core/expression_depth.h>
 #include <numsim_tenscas/parser/parse_error.h>
 
@@ -25,9 +25,9 @@ template <typename Error>
 
 void bind_errors(py::module_ &m) {
     // One Python class per TensCAS error, generated from the lists in
-    // cas_error.h and parse_error.h, which name every base before the classes
-    // derived from it. pybind11 tries the newest translator first, so a throw
-    // gets its most derived class.
+    // tenscas_error.h and parse_error.h, which name every base before the
+    // classes derived from it. pybind11 tries the newest translator first, so a
+    // throw gets its most derived class.
     auto const base_of = [&m](std::string_view base) -> py::object {
         if (base == "std::runtime_error")
             return py::reinterpret_borrow<py::object>(PyExc_RuntimeError);
