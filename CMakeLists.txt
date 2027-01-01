@@ -6,27 +6,27 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 include(FetchContent)
 
-# TensCAS: use local path for development, git for CI/packaging
+# TensCAS: the extern/tenscas submodule, or a local checkout for development.
 set(BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(NUMSIM_TENSCAS_BUILD_PARSER ON CACHE BOOL "" FORCE)
 
 set(NUMSIM_TENSCAS_SOURCE_DIR "" CACHE PATH
-    "Local path to TensCAS source tree (leave empty to fetch from git)")
-set(NUMSIM_TENSCAS_GIT_REPO "https://github.com/NumSim-Stack/NumSim-TensCAS.git" CACHE STRING
-    "Git repository URL for TensCAS")
-# Pinned to a TensCAS main commit; moves to the v1.0.0 tag once it exists.
-set(NUMSIM_TENSCAS_GIT_TAG "589a8b22b6d2001b55dfeb80fc2d7380839e3f89" CACHE STRING
-    "Git commit/tag/branch for TensCAS")
+    "Local path to TensCAS source tree (leave empty to use extern/tenscas)")
 
+# The submodule commit is the TensCAS pin; it moves to the v1.0.0 tag commit once that exists.
 if(NUMSIM_TENSCAS_SOURCE_DIR)
-  FetchContent_Declare(numsim_tenscas SOURCE_DIR "${NUMSIM_TENSCAS_SOURCE_DIR}")
+  set(NUMSIM_TENSCAS_USED_DIR "${NUMSIM_TENSCAS_SOURCE_DIR}")
 else()
-  FetchContent_Declare(numsim_tenscas
-    GIT_REPOSITORY "${NUMSIM_TENSCAS_GIT_REPO}"
-    GIT_TAG "${NUMSIM_TENSCAS_GIT_TAG}"
-  )
+  set(NUMSIM_TENSCAS_USED_DIR "${CMAKE_CURRENT_SOURCE_DIR}/extern/tenscas")
+  if(NOT EXISTS "${NUMSIM_TENSCAS_USED_DIR}/CMakeLists.txt")
+    message(FATAL_ERROR
+      "TensCAS sources not found in ${NUMSIM_TENSCAS_USED_DIR}. "
+      "Run `git submodule update --init` in the repository root.")
+  endif()
 endif()
+message(STATUS "Using TensCAS sources: ${NUMSIM_TENSCAS_USED_DIR}")
+FetchContent_Declare(numsim_tenscas SOURCE_DIR "${NUMSIM_TENSCAS_USED_DIR}")
 FetchContent_MakeAvailable(numsim_tenscas)
 
 # pybind11
