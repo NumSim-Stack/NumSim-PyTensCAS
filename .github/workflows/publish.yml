@@ -3,7 +3,15 @@ name: Build & Publish
 on:
   push:
     tags: ["v*"]
-  workflow_dispatch:     # allow manual trigger for testing
+  workflow_dispatch:     # builds only, unless publish_pypi is set
+    inputs:
+      publish_pypi:
+        description: "Upload the wheels and sdist to PyPI"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   build-wheels:
@@ -17,26 +25,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Check out TensCAS alongside
-      - uses: actions/checkout@v4
-        with:
-          repository: NumSim-Stack/NumSim-TensCAS
-          ref: 6cebf4473aee00af40aab84039f41a03d777a155
-          path: tenscas-src
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
       - name: Install cibuildwheel
-        run: pip install cibuildwheel
+        run: pip install "cibuildwheel==4.*"
 
       - name: Build wheels
         run: cibuildwheel --output-dir wheelhouse
         env:
-          NUMSIM_TENSCAS_SOURCE_DIR: ${{ github.workspace }}/tenscas-src
-          # Linux wheels build in a container where the checkout is /project
-          CIBW_ENVIRONMENT_LINUX: NUMSIM_TENSCAS_SOURCE_DIR=/project/tenscas-src
           CIBW_ARCHS_MACOS: "arm64 x86_64"
           CIBW_ARCHS_LINUX: "x86_64"
           CIBW_ARCHS_WINDOWS: "AMD64"
@@ -64,21 +62,53 @@ jobs:
           name: sdist
           path: dist/*.tar.gz
 
+  draft-release:
+    name: Draft GitHub release
+    needs: [build-wheels, build-sdist]
+    runs-on: ubuntu-24.04
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write   # create the release
+
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Check that all wheels and the sdist are there
+        run: |
+          shopt -s nullglob
+          wheels=(dist/*.whl) sdists=(dist/*.tar.gz)
+          echo "${#wheels[@]} wheels, ${#sdists[@]} sdist"
+          test "${#wheels[@]}" -eq 16 && test "${#sdists[@]}" -eq 1
+
+      # A draft: the owner checks the files and publishes it by hand.
+      - name: Create the draft release
+        run: >
+          gh release create "$GITHUB_REF_NAME" dist/*
+          --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+
   publish:
     name: Publish to PyPI
     needs: [build-wheels, build-sdist]
     runs-on: ubuntu-24.04
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.publish_pypi
+      && startsWith(github.ref, 'refs/tags/v')
     environment: pypi
     permissions:
       id-token: write   # trusted publishing (no API token needed)
 
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: dist
           merge-multiple: true
 
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist

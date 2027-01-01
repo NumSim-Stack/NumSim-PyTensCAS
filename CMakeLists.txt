@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.25)
 project(numsim_tenscas_python LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -15,7 +15,7 @@ set(NUMSIM_TENSCAS_SOURCE_DIR "" CACHE PATH
 set(NUMSIM_TENSCAS_GIT_REPO "https://github.com/NumSim-Stack/NumSim-TensCAS.git" CACHE STRING
     "Git repository URL for TensCAS")
 # Pinned to a TensCAS main commit; moves to the v1.0.0 tag once it exists.
-set(NUMSIM_TENSCAS_GIT_TAG "6cebf4473aee00af40aab84039f41a03d777a155" CACHE STRING
+set(NUMSIM_TENSCAS_GIT_TAG "589a8b22b6d2001b55dfeb80fc2d7380839e3f89" CACHE STRING
     "Git commit/tag/branch for TensCAS")
 
 if(NUMSIM_TENSCAS_SOURCE_DIR)
@@ -37,6 +37,7 @@ FetchContent_MakeAvailable(pybind11)
 
 pybind11_add_module(_core NO_EXTRAS
   src/module.cpp
+  src/bind_errors.cpp
   src/bind_scalar.cpp
   src/bind_tensor.cpp
   src/bind_tensor_to_scalar.cpp
