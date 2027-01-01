@@ -7,8 +7,14 @@ name = "numsim-tenscas"
 version = "0.1.0"
 description = "Python bindings for the TensCAS symbolic algebra library"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = {text = "GPL-3.0-only"}
 authors = [{name = "NumSim-PyTensCAS authors"}]
+classifiers = [
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
 
 [project.optional-dependencies]
 test = ["pytest>=7"]
