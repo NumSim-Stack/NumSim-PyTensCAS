@@ -12,6 +12,16 @@ ERRORS = {
     "invalid_assumption_error": "tenscas_error",
     "internal_error": "tenscas_error",
     "depth_limit_error": "tenscas_error",
+    # NUMSIM_TENSCAS_PARSER_ERROR_LIST in parse_error.h
+    "parse_error": "tenscas_error",
+    "lexical_error": "parse_error",
+    "syntax_error": "parse_error",
+    "unknown_symbol_error": "parse_error",
+    "unknown_function_error": "parse_error",
+    "arity_error": "parse_error",
+    "type_mismatch_error": "parse_error",
+    "redeclaration_error": "parse_error",
+    "type_collision_error": "parse_error",
 }
 
 
