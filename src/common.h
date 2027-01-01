@@ -13,6 +13,7 @@ using TensorExpr = numsim::tenscas::expression_holder<numsim::tenscas::tensor_ex
 using T2SExpr    = numsim::tenscas::expression_holder<numsim::tenscas::tensor_to_scalar_expression>;
 
 void bind_errors(py::module_ &m);
+void bind_parser(py::module_ &m);
 void bind_scalar(py::module_ &m, py::class_<ScalarExpr> &cls);
 void bind_tensor(py::module_ &m, py::class_<TensorExpr> &cls);
 void bind_tensor_to_scalar(py::module_ &m, py::class_<T2SExpr> &cls);
