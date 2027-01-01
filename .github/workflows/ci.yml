@@ -56,7 +56,7 @@ jobs:
         run: pip install scikit-build-core pybind11 pytest
 
       - name: Build and install
-        run: pip install -e ".[test]" --no-build-isolation
+        run: pip install -e ".[test]" --no-build-isolation -Cbuild-dir=build
         env:
           NUMSIM_TENSCAS_SOURCE_DIR: ${{ github.workspace }}/tenscas-src
 
@@ -71,3 +71,23 @@ jobs:
           python examples/04_tensor_to_scalar.py
           python examples/05_cross_domain.py
           python examples/06_strain_energy.py
+
+      # A clean environment and another directory, so only the wheel is imported.
+      - name: Check the wheel contents
+        if: runner.os == 'Linux' && matrix.python == '3.12'
+        run: |
+          pip wheel . --no-deps --no-build-isolation -w dist -Cbuild-dir=build
+          python - <<'EOF'
+          import glob, zipfile
+          names = zipfile.ZipFile(glob.glob("dist/*.whl")[0]).namelist()
+          stray = [n for n in names
+                   if not (n.startswith("numsim_tenscas/")
+                           or n.split("/")[0].endswith(".dist-info"))]
+          assert not stray, f"unexpected files in the wheel: {stray}"
+          EOF
+          python -m venv "$RUNNER_TEMP/wheel"
+          "$RUNNER_TEMP/wheel/bin/pip" install dist/*.whl
+          cd "$RUNNER_TEMP"
+          wheel/bin/python -c 'import numsim_tenscas'
+        env:
+          NUMSIM_TENSCAS_SOURCE_DIR: ${{ github.workspace }}/tenscas-src

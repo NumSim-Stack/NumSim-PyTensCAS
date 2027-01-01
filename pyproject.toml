@@ -20,6 +20,7 @@ classifiers = [
 test = ["pytest>=7"]
 
 [tool.scikit-build]
+install.components = ["python"]
 cmake.build-type = "Release"
 cmake.version = ">=3.25"
 
