@@ -22,8 +22,15 @@ test = ["pytest>=7"]
 [tool.scikit-build]
 cmake.build-type = "Release"
 cmake.version = ">=3.25"
+# The sdist carries the extern/tenscas sources, minus what a build does not use.
+sdist.exclude = [
+    "extern/tenscas/.git",
+    "extern/tenscas/.github",
+    "extern/tenscas/benchmarks",
+    "extern/tenscas/tests",
+]
 
-# For local development: point to sibling TensCAS checkout
+# For local development: point to a sibling TensCAS checkout instead of extern/tenscas
 # Override via: pip install -e . -Ccmake.define.NUMSIM_TENSCAS_SOURCE_DIR=../NumSim-TensCAS
 [tool.scikit-build.cmake.define]
 NUMSIM_TENSCAS_SOURCE_DIR = {env = "NUMSIM_TENSCAS_SOURCE_DIR", default = ""}
