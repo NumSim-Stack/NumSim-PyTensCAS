@@ -1,0 +1,3 @@
+[submodule "extern/tenscas"]
+	path = extern/tenscas
+	url = https://github.com/NumSim-Stack/NumSim-TensCAS.git
